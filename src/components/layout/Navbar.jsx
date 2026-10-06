@@ -61,8 +61,11 @@ export const Navbar = ({ onNavigate, currentTab, isMobileMenuOpen, setIsMobileMe
         {/* Center: Vehicle Status Badge */}
         <div className="hidden md:flex items-center gap-4 bg-slate-900/90 px-4 py-1.5 rounded-full border border-slate-800 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-white">{vehicleProfile.name}</span>
-            <span className="text-slate-400">({vehicleProfile.model})</span>
+            <span className="px-2 py-0.5 rounded font-mono font-bold text-xs bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+              {vehicleProfile.id}
+            </span>
+            <span className="font-semibold text-white">{vehicleProfile.type}</span>
+            <span className="text-slate-400">({vehicleProfile.batteryCapacity})</span>
           </div>
 
           <div className="h-3 w-px bg-slate-700" />

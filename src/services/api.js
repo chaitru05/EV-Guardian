@@ -1,150 +1,96 @@
 /**
  * EV Guardian - Frontend API Service Layer
- * 
- * ARCHITECTURE NOTE FOR FUTURE BACKEND INTEGRATION:
- * When connecting the actual Python (FastAPI / Flask / PyTorch / TensorFlow) ML backend:
- * 1. Set VITE_USE_MOCK_API=false in your .env file
- * 2. Configure VITE_API_BASE_URL=http://localhost:8000/api
- * 3. The functions below will automatically route requests to the live ML model endpoints.
+ * Connects directly to the Flask backend on port 5000 (proxied via Vite /api).
+ * Serves real data from ev_guardian_middle_ground_final.csv and trained ML models.
  */
 
-import { defaultVehicleProfile, vehicleStatePresets } from '../data/vehicleData';
-import { batteryPackSpecs, batteryStateByPreset, getCellMatrixData, socTimeSeries, tempTimeSeries, voltageTimeSeries, currentTimeSeries, degradationTrendSeries } from '../data/batteryData';
-import { predictionPresets } from '../data/predictionData';
-import { tripsList } from '../data/tripData';
-import { initialNotifications } from '../data/notificationData';
-import { recommendationsList } from '../data/recommendationData';
-import { predictionHistoryLogs } from '../data/predictionHistoryData';
-
-const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000/api';
-const USE_MOCK = import.meta.env?.VITE_USE_MOCK_API !== 'false';
-
-// Helper to simulate network latency for realistic feel
-const simulateDelay = (ms = 80) => new Promise(resolve => setTimeout(resolve, ms));
+const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api';
 
 export const evGuardianApi = {
   /**
-   * Fetch current vehicle profile & specifications
+   * Health check and dataset readiness check
    */
-  async getVehicleProfile() {
-    if (USE_MOCK) {
-      await simulateDelay();
-      return { success: true, data: defaultVehicleProfile };
+  async getHealth() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/health`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      console.warn('Backend health check error:', err);
+      return { status: 'error', error: err.message };
     }
-    const res = await fetch(`${API_BASE_URL}/vehicle/profile`);
-    return res.json();
   },
 
   /**
-   * Fetch live vehicle state based on simulation preset or ML inference
-   * @param {'HEALTHY' | 'WARNING' | 'CRITICAL'} preset 
+   * Fetch list of all unique Vehicle_IDs with metadata from the dataset
    */
-  async getVehicleState(preset = 'HEALTHY') {
-    if (USE_MOCK) {
-      await simulateDelay();
-      const presetData = vehicleStatePresets[preset] || vehicleStatePresets.HEALTHY;
-      return {
-        success: true,
-        data: presetData,
-        source: 'EV Guardian Digital Twin Observer'
-      };
-    }
-    const res = await fetch(`${API_BASE_URL}/telemetry/live`);
-    return res.json();
+  async getVehicles() {
+    const res = await fetch(`${API_BASE_URL}/vehicles`);
+    if (!res.ok) throw new Error(`Failed to fetch vehicles: ${res.statusText}`);
+    return await res.json();
   },
 
   /**
-   * Fetch battery state & digital twin cell metrics
-   * @param {'HEALTHY' | 'WARNING' | 'CRITICAL'} preset 
+   * Fetch complete record for a selected Vehicle_ID
+   * Includes: latest record, 50 chronological records history, summary,
+   * dataset ground-truth metrics, and live ML model predictions.
    */
-  async getBatteryHealth(preset = 'HEALTHY') {
-    if (USE_MOCK) {
-      await simulateDelay();
-      const state = batteryStateByPreset[preset] || batteryStateByPreset.HEALTHY;
-      const cellMatrix = getCellMatrixData(preset);
-      return {
-        success: true,
-        data: {
-          specs: batteryPackSpecs,
-          state,
-          cellMatrix,
-          charts: {
-            soc: socTimeSeries,
-            temperature: tempTimeSeries,
-            voltage: voltageTimeSeries,
-            current: currentTimeSeries,
-            degradation: degradationTrendSeries
-          }
-        }
-      };
+  async getVehicle(vehicleId) {
+    const res = await fetch(`${API_BASE_URL}/vehicle/${encodeURIComponent(vehicleId)}`);
+    const data = await res.json();
+    // For 404 (vehicle not found), return the error JSON instead of throwing
+    // so the UI can show a user-friendly "Vehicle not found" message
+    if (!res.ok) {
+      return { success: false, error: data.error || `Vehicle '${vehicleId}' not found.`, httpStatus: res.status, ...data };
     }
-    const res = await fetch(`${API_BASE_URL}/battery/diagnostics`);
-    return res.json();
+    return data;
   },
 
   /**
-   * Fetch AI fault predictions, probability scores & SHAP feature contributions
-   * @param {'HEALTHY' | 'WARNING' | 'CRITICAL'} preset 
+   * Fetch historical records for time-series charts
    */
-  async getFaultPredictions(preset = 'HEALTHY') {
-    if (USE_MOCK) {
-      await simulateDelay();
-      const predictionData = predictionPresets[preset] || predictionPresets.HEALTHY;
-      return {
-        success: true,
-        data: predictionData,
-        modelEngine: 'Ensemble Autoencoder + LSTM Time-To-Failure RUL'
-      };
-    }
-    const res = await fetch(`${API_BASE_URL}/predict/faults`);
-    return res.json();
+  async getVehicleHistory(vehicleId) {
+    const res = await fetch(`${API_BASE_URL}/vehicle/${vehicleId}/history`);
+    if (!res.ok) throw new Error(`Failed to fetch history for ${vehicleId}: ${res.statusText}`);
+    return await res.json();
   },
 
   /**
-   * Fetch trip logs with recorded anomalies
+   * Send custom telemetry reading for live inference on trained models
    */
-  async getTrips() {
-    if (USE_MOCK) {
-      await simulateDelay();
-      return { success: true, data: tripsList };
-    }
-    const res = await fetch(`${API_BASE_URL}/trips`);
-    return res.json();
+  async predict(reading) {
+    const res = await fetch(`${API_BASE_URL}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reading)
+    });
+    if (!res.ok) throw new Error(`Inference error: ${res.statusText}`);
+    return await res.json();
   },
 
   /**
-   * Fetch system & prediction notifications
+   * Fetch model performance metrics and training metadata
    */
-  async getNotifications() {
-    if (USE_MOCK) {
-      await simulateDelay();
-      return { success: true, data: initialNotifications };
+  async getModelInfo() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/model-info`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      console.warn('Could not fetch model info:', err);
+      return {};
     }
-    const res = await fetch(`${API_BASE_URL}/notifications`);
-    return res.json();
   },
 
   /**
-   * Fetch smart AI recommendations
+   * Simulate a reading
    */
-  async getRecommendations() {
-    if (USE_MOCK) {
-      await simulateDelay();
-      return { success: true, data: recommendationsList };
-    }
-    const res = await fetch(`${API_BASE_URL}/recommendations`);
-    return res.json();
-  },
-
-  /**
-   * Fetch historical prediction audits
-   */
-  async getPredictionHistory() {
-    if (USE_MOCK) {
-      await simulateDelay();
-      return { success: true, data: predictionHistoryLogs };
-    }
-    const res = await fetch(`${API_BASE_URL}/predict/history`);
-    return res.json();
+  async simulate(profile = 'healthy', vehicleId = null) {
+    const url = vehicleId
+      ? `${API_BASE_URL}/simulate?vehicle_id=${vehicleId}`
+      : `${API_BASE_URL}/simulate?profile=${profile}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Simulate error: ${res.statusText}`);
+    return await res.json();
   }
 };

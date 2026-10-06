@@ -16,20 +16,33 @@ import {
   ArrowRight,
   ShieldCheck,
   ChevronRight,
-  Zap
+  Zap,
+  CloudSun,
+  Compass,
+  Gauge,
+  Sparkles,
+  Database
 } from 'lucide-react';
 
 export const HomeDashboardView = ({ onNavigate }) => {
   const { 
+    selectedVehicleId,
+    vehicleData,
     currentVehicleState, 
     currentPredictionState, 
     simulationPreset,
-    setSelectedFaultDetail
+    setSelectedFaultDetail,
+    isLoading,
+    searchError
   } = useVehicle();
 
   const isHealthy = simulationPreset === 'HEALTHY';
   const isWarning = simulationPreset === 'WARNING';
   const isCritical = simulationPreset === 'CRITICAL';
+
+  const latest = vehicleData?.latest || {};
+  const mlPreds = vehicleData?.ml_predictions || {};
+  const groundTruth = currentPredictionState.datasetGroundTruth || {};
 
   // Extract primary predicted fault for the AI card
   const primaryFault = currentPredictionState.faults.find(f => f.id === 'battery') || currentPredictionState.faults[0];
@@ -39,6 +52,41 @@ export const HomeDashboardView = ({ onNavigate }) => {
     onNavigate('prediction');
   };
 
+  // Loading state
+  if (isLoading && !vehicleData) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] animate-fade-in">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center mb-4 animate-pulse shadow-glow-cyan">
+          <Zap className="w-8 h-8 text-white" />
+        </div>
+        <p className="text-lg font-bold text-white font-mono">Loading Vehicle Data...</p>
+        <p className="text-sm text-slate-400 mt-1">Fetching records from the CSV dataset</p>
+      </div>
+    );
+  }
+
+  // No vehicle loaded (after failed search or initial empty state)
+  if (!vehicleData && !isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] animate-fade-in">
+        <div className="w-20 h-20 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mb-5">
+          <Database className="w-10 h-10 text-slate-500" />
+        </div>
+        <h2 className="text-xl font-bold text-white font-mono mb-2">No Vehicle Loaded</h2>
+        {searchError ? (
+          <p className="text-sm text-rose-400 mb-3 text-center max-w-md">{searchError}</p>
+        ) : (
+          <p className="text-sm text-slate-400 mb-3 text-center max-w-md">
+            Enter a Vehicle ID in the search bar above to load vehicle data from the CSV dataset.
+          </p>
+        )}
+        <p className="text-xs text-slate-500 font-mono">
+          Supported formats: EV_0001, EV_0112, VEH001, 1, 112
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* 1. Digital Twin Pipeline Visualizer */}
@@ -47,7 +95,7 @@ export const HomeDashboardView = ({ onNavigate }) => {
         latency={isCritical ? '18.4 ms' : isWarning ? '15.1 ms' : '12.8 ms'}
       />
 
-      {/* 2. Prominent Quick Alert Section */}
+      {/* 2. Prominent Alert Section from Real Dataset */}
       <div className={`p-4 sm:p-5 rounded-2xl border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
         isCritical
           ? 'glass-panel-rose border-rose-500/50 text-rose-200 shadow-glow-rose'
@@ -72,9 +120,16 @@ export const HomeDashboardView = ({ onNavigate }) => {
             )}
           </div>
           <div>
-            <span className="text-[10px] uppercase font-mono tracking-wider font-bold block opacity-75">
-              System Telemetry Status
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] uppercase font-mono tracking-wider font-bold block opacity-75">
+                Dataset Record ({latest.Vehicle_ID || selectedVehicleId} • {latest.Timestamp || 'Latest'})
+              </span>
+              <span className={`px-2 py-0.2 rounded text-[9px] font-mono font-bold uppercase ${
+                isCritical ? 'bg-rose-500/30 text-rose-200' : isWarning ? 'bg-amber-500/30 text-amber-200' : 'bg-emerald-500/30 text-emerald-200'
+              }`}>
+                Ground Truth: {latest.Failure_Risk || 'Low'} Risk
+              </span>
+            </div>
             <div className="text-sm sm:text-base font-bold text-white mt-0.5">
               {currentVehicleState.quickAlert.title}
             </div>
@@ -89,9 +144,9 @@ export const HomeDashboardView = ({ onNavigate }) => {
           onClick={() => onNavigate(isWarning || isCritical ? 'prediction' : 'vehicle')}
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
             isCritical
-              ? 'bg-rose-600 hover:bg-rose-500 text-white'
+              ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-glow-rose'
               : isWarning
-              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-glow-amber'
               : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
           }`}
         >
@@ -105,8 +160,9 @@ export const HomeDashboardView = ({ onNavigate }) => {
         
         {/* Large Central Health Score Card (4 cols) */}
         <div className="lg:col-span-4 glass-panel rounded-2xl p-6 border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden">
-          <div className="absolute top-3 left-4 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
-            Real-Time Twin Evaluator
+          <div className="absolute top-3 left-4 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1.5">
+            <Database className="w-3 h-3 text-cyan-400" />
+            <span>Dataset Vehicle Health</span>
           </div>
           <HealthScore
             score={currentVehicleState.overallHealth}
@@ -130,7 +186,7 @@ export const HomeDashboardView = ({ onNavigate }) => {
           />
 
           <HealthCard
-            title="Motor Health"
+            title="Motor Efficiency"
             value={`${currentVehicleState.motorHealth}%`}
             status={isCritical ? 'Derated' : isWarning ? 'Elevated Load' : 'Nominal'}
             trend={currentVehicleState.motorTrend}
@@ -145,7 +201,7 @@ export const HomeDashboardView = ({ onNavigate }) => {
             value={`${currentVehicleState.temperature}`}
             unit="°C"
             status={currentVehicleState.tempStatus}
-            trend={isCritical ? '🚨 Overheat warning' : isWarning ? '↑ 7.2°C above mean' : 'Uniform dissipation'}
+            trend={isCritical ? '🚨 Overheat warning' : isWarning ? '↑ Elevated temperature' : 'Uniform dissipation'}
             trendDirection={isCritical || isWarning ? 'down' : 'up'}
             icon={Thermometer}
             accentColor={isCritical ? 'rose' : isWarning ? 'amber' : 'cyan'}
@@ -166,7 +222,7 @@ export const HomeDashboardView = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* 4. AI Prediction Card (Visually prominent highlight) */}
+      {/* 4. AI & Ground-Truth Prediction Card (Clear Distinction) */}
       <div className={`p-6 rounded-2xl border transition-all duration-300 ${
         isCritical
           ? 'glass-panel-rose border-rose-500/40 shadow-glow-rose'
@@ -179,11 +235,11 @@ export const HomeDashboardView = ({ onNavigate }) => {
             <div className="flex items-center gap-2">
               <BrainCircuit className={`w-5 h-5 ${isCritical ? 'text-rose-400' : isWarning ? 'text-amber-400' : 'text-cyan-400'}`} />
               <h3 className="text-lg font-bold text-white tracking-tight uppercase font-mono">
-                AI Predictive Health & Anomaly Forecast
+                Dataset Status & Trained ML Model Comparison
               </h3>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Supervised & Unsupervised Machine Learning Inferences on 48 CAN bus metrics
+              Ground-truth values from ev_guardian_middle_ground_final.csv alongside live inferences from trained XGBoost & Isolation Forest models
             </p>
           </div>
 
@@ -195,37 +251,88 @@ export const HomeDashboardView = ({ onNavigate }) => {
                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                 : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
             }`}>
-              ● {currentPredictionState.overallRisk.statusLabel}
+              ● {latest.Failure_Risk || 'LOW'} RISK • {latest.Predicted_Failure || 'No Failure'}
             </span>
           </div>
         </div>
 
-        {/* Prediction Body */}
+        {/* Prediction Comparison Grid */}
         <div className="mt-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-          <div className="md:col-span-8 space-y-2">
-            <div className="text-sm sm:text-base font-semibold text-white">
-              {currentPredictionState.overallRisk.headline}
-            </div>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {currentPredictionState.overallRisk.tagline}
-            </p>
-
-            {/* If warning or critical state, display detected issue details directly */}
-            {(isWarning || isCritical) && (
-              <div className="mt-3 p-3.5 rounded-xl bg-dark-950/70 border border-slate-800 space-y-1.5 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-400">Predicted Issue:</span>
-                  <span className="font-bold text-amber-300">{primaryFault.shortExplanation}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-400">Risk Probability:</span>
-                  <span className={`font-mono font-bold ${isCritical ? 'text-rose-400' : 'text-amber-400'}`}>
-                    {primaryFault.probability}%
+          <div className="md:col-span-8 space-y-3">
+            {/* Ground Truth Pill */}
+            <div className="p-3.5 rounded-xl bg-dark-950/80 border border-slate-800 space-y-2 text-xs">
+              <div className="flex items-center justify-between pb-1 border-b border-slate-800">
+                <span className="font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                  <Database className="w-3.5 h-3.5" />
+                  Dataset Ground-Truth Values:
+                </span>
+                <span className="font-mono text-slate-400">Timestamp: {latest.Timestamp || 'N/A'}</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono">
+                <div>
+                  <span className="text-[10px] text-slate-400 block uppercase">Predicted Failure</span>
+                  <span className={`font-bold ${latest.Predicted_Failure !== 'No Failure' ? 'text-rose-400' : 'text-emerald-400'}`}>
+                    {latest.Predicted_Failure || 'No Failure'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between pt-1 border-t border-slate-800">
-                  <span className="font-semibold text-cyan-400">Recommendation:</span>
-                  <span className="text-slate-200">{primaryFault.recommendedAction}</span>
+                <div>
+                  <span className="text-[10px] text-slate-400 block uppercase">Failure Risk</span>
+                  <span className={`font-bold ${isCritical ? 'text-rose-400' : isWarning ? 'text-amber-400' : 'text-emerald-400'}`}>
+                    {latest.Failure_Risk || 'Low'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-400 block uppercase">Health Score</span>
+                  <span className="font-bold text-white">
+                    {Number(latest.Vehicle_Health_Score || 0).toFixed(1)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-400 block uppercase">Remaining RUL</span>
+                  <span className="font-bold text-cyan-300">
+                    {Math.round(Number(latest.Remaining_Useful_Life_Days || 0))} Days
+                  </span>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-slate-800/60 flex items-start gap-1.5 text-slate-300">
+                <span className="font-semibold text-cyan-400 shrink-0">Preventive Action:</span>
+                <span>{latest.Preventive_Measure || 'Routine maintenance and periodic monitoring.'}</span>
+              </div>
+            </div>
+
+            {/* Live ML Models Inference Pill */}
+            {mlPreds?.models_loaded && (
+              <div className="p-3.5 rounded-xl bg-cyan-950/20 border border-cyan-500/30 space-y-2 text-xs">
+                <div className="flex items-center justify-between pb-1 border-b border-cyan-500/20">
+                  <span className="font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                    <BrainCircuit className="w-3.5 h-3.5" />
+                    Live ML Model Inference (XGBoost & Isolation Forest):
+                  </span>
+                  <span className="font-mono text-cyan-400 text-[10px]">Trained Models</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block uppercase">ML Health Score</span>
+                    <span className="font-bold text-white">{mlPreds.vehicle_health_score}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block uppercase">ML Battery SOH</span>
+                    <span className="font-bold text-emerald-400">{mlPreds.battery_soh}%</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block uppercase">ML Est. Range</span>
+                    <span className="font-bold text-cyan-300">{mlPreds.estimated_range_km} km</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block uppercase">ML Failure Risk</span>
+                    <span className={`font-bold ${mlPreds.failure_risk === 'High' ? 'text-rose-400' : mlPreds.failure_risk === 'Medium' ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      {mlPreds.failure_risk}
+                    </span>
+                  </div>
+                </div>
+                <div className="pt-1 text-[11px] text-slate-300 flex items-center justify-between">
+                  <span>Anomaly Status: <strong className={mlPreds.is_anomaly ? 'text-rose-400' : 'text-emerald-400'}>{mlPreds.is_anomaly ? 'Outlier Flagged' : 'Nominal Inlier'}</strong> (Score: {mlPreds.anomaly_score})</span>
+                  <span className="text-slate-400 text-[10px]">XGBoost Model Pipeline</span>
                 </div>
               </div>
             )}
@@ -242,25 +349,67 @@ export const HomeDashboardView = ({ onNavigate }) => {
                   : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-glow-cyan'
               }`}
             >
-              <span>View AI Analysis</span>
+              <span>View Full AI Diagnostics</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-            <span className="text-[10px] font-mono text-slate-500 mt-2">
-              Model: Isolation Forest + LSTM RUL
+            <span className="text-[10px] font-mono text-slate-500 mt-2 text-center sm:text-right">
+              Integrated Models: XGBoost R²=0.862 • Isolation Forest
             </span>
           </div>
         </div>
       </div>
 
-      {/* 5. Live Vehicle Parameters (12 Live Sensors) */}
+      {/* 5. Environmental, Road & Operating Context (Requirement 5 & 10) */}
+      <div className="glass-panel p-5 rounded-2xl border border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="flex items-center gap-2">
+            <CloudSun className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wider">
+              Environmental, Road & Driving Context
+            </h3>
+          </div>
+          <span className="text-[10px] font-mono text-slate-400">
+            Recorded CAN Telemetry
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 text-xs font-mono">
+          <div className="p-3 rounded-xl bg-dark-900/70 border border-slate-800">
+            <span className="text-[10px] uppercase text-slate-400 block">Ambient Temp</span>
+            <span className="text-base font-bold text-white">{Number(latest.Ambient_Temperature || 0).toFixed(1)} °C</span>
+          </div>
+          <div className="p-3 rounded-xl bg-dark-900/70 border border-slate-800">
+            <span className="text-[10px] uppercase text-slate-400 block">Humidity</span>
+            <span className="text-base font-bold text-cyan-300">{Number(latest.Humidity || 0).toFixed(1)} %</span>
+          </div>
+          <div className="p-3 rounded-xl bg-dark-900/70 border border-slate-800">
+            <span className="text-[10px] uppercase text-slate-400 block">Road Type</span>
+            <span className="text-base font-bold text-white">{latest.Road_Type || 'City'}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-dark-900/70 border border-slate-800">
+            <span className="text-[10px] uppercase text-slate-400 block">Traffic Level</span>
+            <span className="text-base font-bold text-white">{latest.Traffic_Level || 'Medium'}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-dark-900/70 border border-slate-800">
+            <span className="text-[10px] uppercase text-slate-400 block">Road Slope</span>
+            <span className="text-base font-bold text-amber-400">{Number(latest.Road_Slope || 0).toFixed(1)} °</span>
+          </div>
+          <div className="p-3 rounded-xl bg-dark-900/70 border border-slate-800">
+            <span className="text-[10px] uppercase text-slate-400 block">Driving Style</span>
+            <span className="text-base font-bold text-emerald-400">{latest.Driving_Style || 'Normal'} ({Math.round(Number(latest.Driving_Score || 0))})</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 6. Live Vehicle Parameters (12+ Real CAN Sensors) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-white tracking-tight uppercase font-mono">
-              Live Vehicle Parameters
+              Live Vehicle Telemetry Parameters
             </h3>
             <p className="text-xs text-slate-400">
-              Synchronous streaming metrics across High-Voltage (HV) powertrain & chassis
+              Synchronous streaming metrics across High-Voltage (HV) powertrain & chassis ({selectedVehicleId})
             </p>
           </div>
           <div className="flex items-center gap-1.5 text-xs font-mono text-cyan-400">
@@ -272,7 +421,7 @@ export const HomeDashboardView = ({ onNavigate }) => {
         <LiveParametersGrid parameters={currentVehicleState.liveParameters} />
       </div>
 
-      {/* 6. Quick Nav Footnotes (Recent Trips & Recommendations shortcuts) */}
+      {/* 7. Quick Nav Footnotes (Recent Trips & Recommendations shortcuts) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
         <div 
           onClick={() => onNavigate('trips')}
@@ -283,8 +432,10 @@ export const HomeDashboardView = ({ onNavigate }) => {
               <Navigation className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-xs font-bold text-white">Recent Trips History</span>
-              <p className="text-[11px] text-slate-400">Mumbai → Thane (24.6 km) • 142 Wh/km</p>
+              <span className="text-xs font-bold text-white">Recorded Trips History ({selectedVehicleId})</span>
+              <p className="text-[11px] text-slate-400">
+                {latest.Distance_Travelled ? `${Number(latest.Distance_Travelled).toFixed(1)} km recorded • ${Math.round(Number(latest.Energy_Consumption_Wh_per_km || 140))} Wh/km` : 'View journey logs'}
+              </p>
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-300 transition-colors" />
@@ -299,8 +450,10 @@ export const HomeDashboardView = ({ onNavigate }) => {
               <Zap className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-xs font-bold text-white">Smart AI Recommendations</span>
-              <p className="text-[11px] text-slate-400">Thermal management & driving efficiency actions</p>
+              <span className="text-xs font-bold text-white">Smart Actionable Recommendations</span>
+              <p className="text-[11px] text-slate-400">
+                {latest.Preventive_Measure ? latest.Preventive_Measure.slice(0, 50) + '...' : 'Subsystem advisories'}
+              </p>
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-amber-300 transition-colors" />

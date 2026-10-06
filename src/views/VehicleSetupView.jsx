@@ -4,22 +4,38 @@ import { useAuth } from '../context/AuthContext';
 import { Car, BatteryCharging, Calendar, Check, ArrowRight, ShieldCheck, Sparkles, Cpu } from 'lucide-react';
 
 export const VehicleSetupView = ({ onNavigate }) => {
-  const { setVehicleProfile } = useVehicle();
+  const { setVehicleProfile, vehiclesList, selectedVehicleId, setSelectedVehicleId } = useVehicle();
   const { completeVehicleSetup } = useAuth();
 
   const [form, setForm] = useState({
-    name: 'Aetherion Pulse 4X',
+    id: selectedVehicleId || 'EV_0112',
+    name: `Aetherion Pulse (${selectedVehicleId || 'EV_0112'})`,
     model: 'Apex Performance EV',
     type: 'Electric 4-Wheeler',
     batteryCapacity: '64 kWh',
     batteryChemistry: 'LiFePO4 (LFP)',
     manufacturingYear: 2025,
-    vin: '9B2EV4X89J2049182',
+    vin: `9B2EV4X-${selectedVehicleId || 'EV_0112'}`,
     bmsFirmware: 'v4.12.0-PROD',
     telemetryFrequency: '10 Hz',
     status: 'Online',
     lastSync: 'Just now'
   });
+
+  const handleSelectDatasetVehicle = (vid) => {
+    setSelectedVehicleId(vid);
+    const match = vehiclesList.find(v => v.id === vid);
+    if (match) {
+      setForm(prev => ({
+        ...prev,
+        id: match.id,
+        name: `Vehicle ${match.id}`,
+        type: match.type || 'Electric 4-Wheeler',
+        model: `${match.type} Performance`,
+        vin: `VIN-${match.id}-CAN`
+      }));
+    }
+  };
 
   const handleContinue = (e) => {
     e.preventDefault();
@@ -42,13 +58,33 @@ export const VehicleSetupView = ({ onNavigate }) => {
             VEHICLE & POWERTRAIN SETUP
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Initialize sensor telemetry bindings and baseline electrochemical parameters for this vehicle.
+            Initialize sensor telemetry bindings from ev_guardian_middle_ground_final.csv dataset.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Setup Form (7 cols) */}
           <div className="lg:col-span-7 glass-panel p-6 sm:p-8 rounded-2xl border border-slate-800">
+            {/* Quick Dataset Selector */}
+            {vehiclesList && vehiclesList.length > 0 && (
+              <div className="mb-4 pb-4 border-b border-slate-800">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-1">
+                  Select Existing Vehicle from Dataset ({vehiclesList.length} Available)
+                </label>
+                <select
+                  value={selectedVehicleId}
+                  onChange={(e) => handleSelectDatasetVehicle(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl bg-dark-900 border border-cyan-500/50 text-white text-xs font-mono font-bold focus:border-cyan-400 focus:outline-none cursor-pointer"
+                >
+                  {vehiclesList.map(v => (
+                    <option key={v.id} value={v.id}>
+                      {v.id} • {v.type} ({v.failure_risk} Risk • Health: {v.vehicle_health_score}%)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <form onSubmit={handleContinue} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
