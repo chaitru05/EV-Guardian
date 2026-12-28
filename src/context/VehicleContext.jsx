@@ -307,6 +307,7 @@ export const VehicleProvider = ({ children }) => {
         energyEfficiency: `${motorEff}%`,
         averageSpeed: `${speed} km/h`,
         energyPerKm: `${energyCons} Wh/km`,
+        distanceTravelled: `${distance} km`,
         regenEfficiency: `${Math.round(82 + (Number(l.Driving_Score || 80) > 80 ? 8 : -5))}%`,
         rangeEfficiency: `${Math.min(100, Math.round((range / Math.max(1, soc)) * 100))}%`
       },

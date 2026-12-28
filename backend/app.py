@@ -607,6 +607,7 @@ def api_batch_simulate():
 
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5001))
     print("\n" + "=" * 60)
     print("EV GUARDIAN - Connected Dataset & Prediction API")
     print("=" * 60)
@@ -614,6 +615,6 @@ if __name__ == "__main__":
     print(f"Total rows: {len(df_raw)} | Vehicles: {len(VEHICLE_IDS)}")
     print(f"Models directory: {MODEL_DIR}")
     print(f"Models loaded: {models_loaded}")
-    print("Starting server on http://localhost:5000")
+    print(f"Starting server on http://localhost:{port}")
     print("=" * 60 + "\n")
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=port, debug=True)

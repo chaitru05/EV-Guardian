@@ -16,7 +16,7 @@ export const BottomNavigation = ({ currentTab, onNavigate }) => {
   ];
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-dark-950/90 backdrop-blur-xl border-t border-slate-800/80 px-2 py-2">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ev-border px-2 py-2 shadow-ev-elevated">
       <div className="flex items-center justify-around">
         {mobileNav.map((item) => {
           const Icon = item.icon;
@@ -26,25 +26,25 @@ export const BottomNavigation = ({ currentTab, onNavigate }) => {
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all duration-200 ${
+              className={`relative flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-colors ${
                 isActive
-                  ? 'text-cyan-400 font-semibold'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'text-ev-dark font-semibold'
+                  : 'text-ev-muted hover:text-ev-text'
               }`}
             >
-              <div className={`relative p-1.5 rounded-lg ${
-                isActive && item.highlight
-                  ? 'bg-cyan-500 text-slate-950 shadow-glow-cyan'
-                  : isActive
-                  ? 'bg-cyan-500/10 text-cyan-400'
-                  : ''
-              }`}>
+              <div
+                className={`relative p-1.5 rounded-lg ${
+                  isActive
+                    ? 'bg-ev-light text-ev-primary'
+                    : ''
+                }`}
+              >
                 <Icon className="w-5 h-5" />
                 {item.highlight && hasHighRisk && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#DC4545] border-2 border-white" />
                 )}
               </div>
-              <span className="text-[10px] mt-0.5 tracking-tight font-medium">
+              <span className="text-[11px] mt-0.5 font-medium">
                 {item.label}
               </span>
             </button>

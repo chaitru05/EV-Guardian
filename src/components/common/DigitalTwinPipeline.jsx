@@ -4,34 +4,33 @@ import { Cpu, Activity, Filter, BrainCircuit, AlertTriangle, Lightbulb } from 'l
 export const DigitalTwinPipeline = ({ currentStage = 4, latency = '14 ms' }) => {
   const pipelineSteps = [
     { id: 1, label: 'EV Sensors', sub: 'CAN Bus 10Hz', icon: Activity },
-    { id: 2, label: 'Preprocessing', sub: 'Noise Filter & Kalm.', icon: Filter },
-    { id: 3, label: 'Feature Eng.', sub: 'Thermal & Sag Deltas', icon: Cpu },
+    { id: 2, label: 'Preprocessing', sub: 'Signal Filtering', icon: Filter },
+    { id: 3, label: 'Feature Eng.', sub: 'Thermal & Voltage', icon: Cpu },
     { id: 4, label: 'Anomaly Detect', sub: 'Isolation Forest', icon: BrainCircuit },
-    { id: 5, label: 'Fault Predict', sub: 'LSTM / PINN Twin', icon: AlertTriangle },
-    { id: 6, label: 'Smart Action', sub: 'Proactive Advisory', icon: Lightbulb },
+    { id: 5, label: 'Fault Predict', sub: 'XGBoost Model', icon: AlertTriangle },
+    { id: 6, label: 'Smart Action', sub: 'Advisory Output', icon: Lightbulb },
   ];
 
   return (
-    <div className="glass-panel p-4 md:p-5 rounded-2xl border border-slate-800/80 mb-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/60">
+    <div className="rounded-2xl bg-white shadow-ev-card border border-ev-border/70 p-5 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-ev-border">
         <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
-          <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200">
-            Digital Twin Telemetry & Predictive Inference Pipeline
+          <div className="w-2.5 h-2.5 rounded-full bg-ev-primary" />
+          <h4 className="text-sm font-semibold text-ev-text">
+            Telemetry & Predictive Inference Pipeline
           </h4>
         </div>
-        <div className="flex items-center gap-3 text-xs font-mono text-slate-400">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+        <div className="flex items-center gap-3 text-xs text-ev-muted">
+          <span className="flex items-center gap-1.5 text-ev-dark font-medium">
+            <span className="w-2 h-2 rounded-full bg-ev-primary" />
             Active Sync
           </span>
-          <span className="text-cyan-400 font-semibold">Latency: {latency}</span>
+          <span className="text-ev-primary font-semibold">Latency: {latency}</span>
         </div>
       </div>
 
-      {/* Pipeline Visual Stepper */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {pipelineSteps.map((step, idx) => {
+        {pipelineSteps.map((step) => {
           const Icon = step.icon;
           const isActive = step.id <= currentStage;
           const isCurrent = step.id === currentStage;
@@ -39,34 +38,35 @@ export const DigitalTwinPipeline = ({ currentStage = 4, latency = '14 ms' }) => 
           return (
             <div
               key={step.id}
-              className={`relative p-3 rounded-xl border transition-all duration-300 flex flex-col items-center text-center ${
+              className={`p-3 rounded-xl transition-colors flex flex-col items-center text-center ${
                 isCurrent
-                  ? 'bg-cyan-500/10 border-cyan-500/50 shadow-glow-cyan'
+                  ? 'bg-ev-light border border-ev-primary/40'
                   : isActive
-                  ? 'bg-slate-800/40 border-slate-700/80 text-slate-300'
-                  : 'bg-slate-900/40 border-slate-800/40 opacity-50'
+                  ? 'bg-ev-bg'
+                  : 'bg-ev-bg/50 opacity-60'
               }`}
             >
-              <div className={`p-2 rounded-lg mb-2 ${
-                isCurrent
-                  ? 'bg-cyan-500 text-slate-950 font-bold'
-                  : isActive
-                  ? 'bg-slate-700/70 text-cyan-400'
-                  : 'bg-slate-800 text-slate-500'
-              }`}>
+              <div
+                className={`p-2 rounded-lg mb-2 ${
+                  isCurrent
+                    ? 'bg-ev-primary text-white'
+                    : isActive
+                    ? 'bg-white text-ev-primary shadow-sm'
+                    : 'bg-white text-ev-muted'
+                }`}
+              >
                 <Icon className="w-4 h-4" />
               </div>
 
-              <span className="text-xs font-bold text-white tracking-tight">
+              <span className="text-xs font-semibold text-ev-text">
                 {step.label}
               </span>
-              <span className="text-[10px] text-slate-400 mt-0.5 font-mono">
+              <span className="text-[11px] text-ev-muted mt-0.5">
                 {step.sub}
               </span>
 
-              {/* Progress pill */}
-              <div className="mt-2 text-[9px] font-mono px-2 py-0.5 rounded-full bg-slate-800/80 text-cyan-300 border border-slate-700/50">
-                Stage 0{step.id}
+              <div className="mt-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-ev-dark">
+                Stage {step.id}
               </div>
             </div>
           );

@@ -1,15 +1,12 @@
 import React, { useState } from 'react';
 import { useVehicle } from '../context/VehicleContext';
-import { 
-  Bell, 
-  AlertTriangle, 
-  AlertOctagon, 
-  CheckCircle2, 
-  Info, 
-  CheckCheck, 
-  Trash2, 
-  ArrowRight,
-  Filter
+import {
+  AlertTriangle,
+  AlertOctagon,
+  CheckCircle2,
+  Info,
+  CheckCheck,
+  ArrowRight
 } from 'lucide-react';
 
 export const NotificationsView = ({ onNavigate }) => {
@@ -26,51 +23,49 @@ export const NotificationsView = ({ onNavigate }) => {
   const getNotificationIcon = (type) => {
     switch (type) {
       case 'critical':
-        return <AlertOctagon className="w-5 h-5 text-rose-400" />;
+        return <AlertOctagon className="w-5 h-5 text-[#DC4545]" />;
       case 'warning':
-        return <AlertTriangle className="w-5 h-5 text-amber-400" />;
+        return <AlertTriangle className="w-5 h-5 text-[#E9A11B]" />;
       case 'success':
-        return <CheckCircle2 className="w-5 h-5 text-emerald-400" />;
+        return <CheckCircle2 className="w-5 h-5 text-ev-primary" />;
       default:
-        return <Info className="w-5 h-5 text-cyan-400" />;
+        return <Info className="w-5 h-5 text-[#0284C7]" />;
     }
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-800">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-ev-border">
         <div>
-          <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-bold">
-            Telemetry Event Stream
+          <span className="text-xs font-semibold text-ev-primary">
+            Vehicle Event Feed
           </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight font-mono">
-            NOTIFICATION CENTER
+          <h1 className="text-2xl font-bold text-ev-text tracking-tight mt-0.5">
+            Notification Center
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-            Real-time critical alerts, predictive warnings, and system synchronization logs.
+          <p className="text-sm text-ev-muted mt-0.5">
+            Critical alerts, predictive warnings, and synchronization updates.
           </p>
         </div>
 
         <button
           onClick={markAllNotificationsAsRead}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 text-xs font-semibold border border-slate-700 transition-all self-start sm:self-auto"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-ev-light text-ev-dark text-xs font-semibold border border-ev-border transition-colors self-start sm:self-auto"
         >
-          <CheckCheck className="w-4 h-4" />
+          <CheckCheck className="w-4 h-4 text-ev-primary" />
           <span>Mark All Read</span>
         </button>
       </div>
 
-      {/* Filter Categories */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
               selectedCategory === cat
-                ? 'bg-cyan-500 text-slate-950 font-bold shadow-glow-cyan'
-                : 'bg-dark-900 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-white'
+                ? 'bg-ev-primary text-white'
+                : 'bg-white text-ev-muted border border-ev-border hover:text-ev-text hover:bg-ev-bg'
             }`}
           >
             {cat}
@@ -78,69 +73,65 @@ export const NotificationsView = ({ onNavigate }) => {
         ))}
       </div>
 
-      {/* Notifications List */}
       <div className="space-y-3">
         {filteredNotifications.length > 0 ? (
-          filteredNotifications.map((notif) => {
-            return (
-              <div
-                key={notif.id}
-                className={`glass-panel p-5 rounded-2xl border transition-all duration-200 ${
-                  notif.unread
-                    ? 'border-cyan-500/40 bg-slate-900/80 shadow-[0_0_15px_-5px_rgba(6,182,212,0.15)]'
-                    : 'border-slate-800/80 hover:border-slate-700'
-                }`}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3.5">
-                    <div className="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 shrink-0">
-                      {getNotificationIcon(notif.type)}
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">
-                          [{notif.category}]
-                        </span>
-                        <h4 className="text-sm font-bold text-white">
-                          {notif.title}
-                        </h4>
-                        {notif.unread && (
-                          <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                        )}
-                      </div>
-
-                      <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                        {notif.message}
-                      </p>
-                      <span className="text-[10px] font-mono text-slate-500 mt-1 block">
-                        {notif.timestamp}
-                      </span>
-                    </div>
+          filteredNotifications.map((notif) => (
+            <div
+              key={notif.id}
+              className={`rounded-2xl bg-white shadow-ev-card border p-5 transition-colors ${
+                notif.unread
+                  ? 'border-ev-primary/40 bg-[#F9FCFA]'
+                  : 'border-ev-border/70'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3.5">
+                  <div className="p-2.5 rounded-xl bg-ev-bg shrink-0">
+                    {getNotificationIcon(notif.type)}
                   </div>
 
-                  {/* Action Link */}
-                  {notif.targetTab && (
-                    <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                      <button
-                        onClick={() => {
-                          markNotificationAsRead(notif.id);
-                          onNavigate(notif.targetTab);
-                        }}
-                        className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition-all border border-slate-700"
-                      >
-                        <span>{notif.actionLabel || 'View'}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-ev-bg text-ev-muted">
+                        {notif.category}
+                      </span>
+                      <h4 className="text-sm font-semibold text-ev-text">
+                        {notif.title}
+                      </h4>
+                      {notif.unread && (
+                        <span className="w-2 h-2 rounded-full bg-ev-primary" />
+                      )}
                     </div>
-                  )}
+
+                    <p className="text-xs text-ev-muted mt-1 leading-relaxed">
+                      {notif.message}
+                    </p>
+                    <span className="text-xs text-ev-muted/80 mt-1 block">
+                      {notif.timestamp}
+                    </span>
+                  </div>
                 </div>
+
+                {notif.targetTab && (
+                  <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                    <button
+                      onClick={() => {
+                        markNotificationAsRead(notif.id);
+                        onNavigate(notif.targetTab);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-ev-bg hover:bg-ev-light text-ev-dark text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>{notif.actionLabel || 'View'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
-            );
-          })
+            </div>
+          ))
         ) : (
-          <div className="text-center p-12 glass-panel rounded-2xl border border-slate-800 text-slate-400">
-            No notifications found under the <strong className="text-white">"{selectedCategory}"</strong> filter.
+          <div className="text-center p-12 rounded-2xl bg-white shadow-ev-card border border-ev-border/70 text-ev-muted text-sm">
+            No notifications found under the <strong className="text-ev-text">"{selectedCategory}"</strong> filter.
           </div>
         )}
       </div>

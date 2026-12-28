@@ -17,6 +17,8 @@ import { HomeDashboardView } from './views/HomeDashboardView';
 import { VehicleHealthView } from './views/VehicleHealthView';
 import { BatteryHealthView } from './views/BatteryHealthView';
 import { AIPredictionView } from './views/AIPredictionView';
+import AIAssistantView from './views/AIAssistantView';
+import FloatingAssistantWidget from './components/assistant/FloatingAssistantWidget';
 import { AnalyticsView } from './views/AnalyticsView';
 import { TripHistoryView } from './views/TripHistoryView';
 import { NotificationsView } from './views/NotificationsView';
@@ -68,6 +70,8 @@ export function App() {
         return <BatteryHealthView />;
       case 'prediction':
         return <AIPredictionView />;
+      case 'assistant':
+        return <AIAssistantView />;
       case 'analytics':
         return <AnalyticsView />;
       case 'trips':
@@ -88,7 +92,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-950 text-slate-100 flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className="min-h-screen bg-ev-bg text-ev-text flex flex-col antialiased selection:bg-[#DCEFE1] selection:text-[#193326]">
       
       {/* 1. Global Demo State Simulator Controls */}
       <DemoControlBar />
@@ -102,24 +106,26 @@ export function App() {
       />
 
       {/* 3. Mobile Slide-out Menu (when hamburger is tapped on small screens) */}
+      {/* 3. Mobile Slide-out Menu (when hamburger is tapped on small screens) */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col p-6 animate-fade-in">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-            <span className="font-mono font-bold text-white text-lg">EV GUARDIAN MENU</span>
+        <div className="lg:hidden fixed inset-0 z-50 bg-white flex flex-col p-6">
+          <div className="flex items-center justify-between pb-4 border-b border-ev-border">
+            <span className="font-semibold text-ev-text text-lg">EV Guardian Menu</span>
             <button
               onClick={() => setIsMobileMenuOpen(false)}
-              className="p-2 rounded-lg bg-slate-800 text-slate-300"
+              className="p-2 rounded-lg bg-ev-surface text-ev-muted hover:text-ev-text"
             >
               ✕
             </button>
           </div>
-          <div className="flex flex-col gap-2 mt-4 overflow-y-auto">
+          <div className="flex flex-col gap-1.5 mt-4 overflow-y-auto">
             {[
               { id: 'home', label: 'Home Dashboard' },
               { id: 'vehicle', label: 'Vehicle Health' },
               { id: 'battery', label: 'Battery Health' },
               { id: 'prediction', label: 'AI Fault Prediction' },
-              { id: 'realtime', label: '⚡ Real-Time Monitoring' },
+              { id: 'assistant', label: 'AI Assistant' },
+              { id: 'realtime', label: 'Real-Time Monitoring' },
               { id: 'analytics', label: 'Analytics' },
               { id: 'trips', label: 'Trip History' },
               { id: 'recommendations', label: 'Recommendations' },
@@ -130,10 +136,10 @@ export function App() {
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
-                className={`py-3 px-4 rounded-xl text-left font-semibold text-sm transition-all ${
+                className={`py-3 px-4 rounded-xl text-left font-medium text-sm transition-colors ${
                   currentTab === item.id
-                    ? 'bg-cyan-500 text-slate-950 font-bold'
-                    : 'text-slate-300 hover:bg-slate-900'
+                    ? 'bg-ev-light text-ev-dark font-semibold'
+                    : 'text-ev-muted hover:bg-ev-surface hover:text-ev-text'
                 }`}
               >
                 {item.label}
@@ -165,7 +171,13 @@ export function App() {
         onNavigate={handleNavigate}
       />
 
-      {/* 6. Reactive Predictive Alert Modal */}
+      {/* 6. Floating EV Guardian AI Assistant */}
+      <FloatingAssistantWidget
+        isHidden={currentTab === 'assistant'}
+        onOpenFullPage={() => handleNavigate('assistant')}
+      />
+
+      {/* 7. Reactive Predictive Alert Modal */}
       {activeAlertModal && (
         <AlertModal
           isOpen={Boolean(activeAlertModal)}

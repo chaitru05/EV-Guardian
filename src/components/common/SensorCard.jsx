@@ -9,57 +9,52 @@ export const SensorCard = ({
   max = 100,
   icon: Icon
 }) => {
-  // Calculate relative fill percentage
   const numericVal = typeof value === 'number' ? value : parseFloat(value);
-  const fillPct = !isNaN(numericVal) && max > min 
+  const fillPct = !isNaN(numericVal) && max > min
     ? Math.min(100, Math.max(0, ((numericVal - min) / (max - min)) * 100))
     : 50;
 
-  // Status colors
-  let statusBadge = 'text-slate-400 bg-slate-800/60';
-  let barColor = 'bg-cyan-500';
-  
+  let statusBadge = 'text-[#193326] bg-white';
+  let barColor = 'bg-[#16834A]';
+
   if (status === 'warning' || status === 'moderate' || status === 'elevated' || status === 'high') {
-    statusBadge = 'text-amber-400 bg-amber-500/10 border-amber-500/30';
-    barColor = 'bg-amber-400';
+    statusBadge = 'text-[#8A5800] bg-[#FEF3C7]';
+    barColor = 'bg-[#E9A11B]';
   } else if (status === 'critical' || status === 'severe' || status === 'unstable' || status === 'derated') {
-    statusBadge = 'text-rose-400 bg-rose-500/10 border-rose-500/30';
-    barColor = 'bg-rose-500';
+    statusBadge = 'text-[#991B1B] bg-[#FEE2E2]';
+    barColor = 'bg-[#DC4545]';
   } else if (status === 'optimal' || status === 'healthy' || status === 'efficient' || status === 'smooth') {
-    statusBadge = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
-    barColor = 'bg-emerald-400';
+    statusBadge = 'text-[#193326] bg-white';
+    barColor = 'bg-[#16834A]';
   }
 
   return (
-    <div className="glass-panel p-4 rounded-xl border border-slate-800/80 hover:border-slate-700 transition-all duration-200 group">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+    <div className="rounded-2xl bg-[#E4F0E6] border border-[#D6E3D8] shadow-ev-card p-4 transition-shadow hover:shadow-ev-elevated">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           {Icon && (
-            <div className="p-1.5 rounded-lg bg-slate-800/70 text-cyan-400 group-hover:text-cyan-300">
+            <div className="p-1.5 rounded-lg bg-white text-[#16834A] shrink-0">
               <Icon className="w-4 h-4" />
             </div>
           )}
-          <span className="text-xs font-medium text-slate-400 truncate max-w-[130px]" title={label}>
+          <span className="text-xs font-medium text-[#193326]/80 truncate" title={label}>
             {label}
           </span>
         </div>
 
-        <span className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${statusBadge}`}>
+        <span className={`text-[11px] font-semibold capitalize px-2 py-0.5 rounded-full shrink-0 ${statusBadge}`}>
           {status}
         </span>
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between">
-        <div className="flex items-baseline gap-1">
-          <span className="text-2xl font-mono font-bold text-white tracking-tight">
-            {value}
-          </span>
-          <span className="text-xs font-medium text-slate-400">{unit}</span>
-        </div>
+      <div className="mt-3 flex items-baseline gap-1">
+        <span className="text-2xl font-bold text-[#193326] tabular-nums tracking-tight">
+          {value}
+        </span>
+        <span className="text-xs font-medium text-[#68776D]">{unit}</span>
       </div>
 
-      {/* Mini gauge fill */}
-      <div className="mt-2.5 w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
+      <div className="mt-2.5 w-full bg-white rounded-full h-1.5 overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-500 ${barColor}`}
           style={{ width: `${fillPct}%` }}

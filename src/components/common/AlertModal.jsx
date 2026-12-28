@@ -5,7 +5,7 @@ export const AlertModal = ({
   isOpen,
   onClose,
   onViewDetails,
-  severity = 'warning', // 'healthy' | 'warning' | 'critical'
+  severity = 'warning',
   title = 'Fault Predicted',
   subtitle = 'Battery Fault Risk Detected',
   riskProbability = 73,
@@ -15,96 +15,92 @@ export const AlertModal = ({
   if (!isOpen) return null;
 
   let theme = {
-    panelClass: 'glass-panel-amber border-amber-500/50',
-    icon: <AlertTriangle className="w-8 h-8 text-amber-400" />,
-    badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-    headerColor: 'text-amber-400',
-    btnPrimary: 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-glow-amber',
-    iconContainer: 'bg-amber-500/10 border-amber-500/30'
+    panelClass: 'bg-white border border-[#F5D598]',
+    icon: <AlertTriangle className="w-7 h-7 text-[#E9A11B]" />,
+    badgeBg: 'bg-[#FEF3C7] text-[#8A5800]',
+    headerColor: 'text-ev-text',
+    btnPrimary: 'bg-[#E9A11B] hover:bg-amber-500 text-white',
+    iconContainer: 'bg-[#FEF3C7]'
   };
 
   if (severity === 'critical') {
     theme = {
-      panelClass: 'glass-panel-rose border-rose-500/50',
-      icon: <AlertOctagon className="w-8 h-8 text-rose-400 animate-pulse" />,
-      badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-      headerColor: 'text-rose-400',
-      btnPrimary: 'bg-rose-600 hover:bg-rose-500 text-white shadow-glow-rose',
-      iconContainer: 'bg-rose-500/10 border-rose-500/30'
+      panelClass: 'bg-white border border-[#F3B8B8]',
+      icon: <AlertOctagon className="w-7 h-7 text-[#DC4545]" />,
+      badgeBg: 'bg-[#FEE2E2] text-[#991B1B]',
+      headerColor: 'text-ev-text',
+      btnPrimary: 'bg-[#DC4545] hover:bg-red-600 text-white',
+      iconContainer: 'bg-[#FEE2E2]'
     };
   } else if (severity === 'healthy') {
     theme = {
-      panelClass: 'glass-panel-glow border-emerald-500/50',
-      icon: <CheckCircle2 className="w-8 h-8 text-emerald-400" />,
-      badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-      headerColor: 'text-emerald-400',
-      btnPrimary: 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-glow-emerald',
-      iconContainer: 'bg-emerald-500/10 border-emerald-500/30'
+      panelClass: 'bg-white border border-[#BFE3CB]',
+      icon: <CheckCircle2 className="w-7 h-7 text-[#16834A]" />,
+      badgeBg: 'bg-[#E5F4EA] text-[#12452F]',
+      headerColor: 'text-ev-text',
+      btnPrimary: 'bg-ev-primary hover:bg-ev-primaryHover text-white',
+      iconContainer: 'bg-[#E5F4EA]'
     };
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className={`relative w-full max-w-lg rounded-2xl p-6 sm:p-8 ${theme.panelClass} transition-all duration-300`}>
-        {/* Close icon */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+      <div className={`relative w-full max-w-lg rounded-2xl p-6 sm:p-8 shadow-ev-elevated ${theme.panelClass}`}>
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/80 transition-colors"
+          className="absolute top-4 right-4 p-2 text-ev-muted hover:text-ev-text rounded-lg hover:bg-ev-bg transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Header with Icon & Severity */}
         <div className="flex items-start gap-4">
-          <div className={`p-3 rounded-2xl border ${theme.iconContainer}`}>
+          <div className={`p-3 rounded-xl ${theme.iconContainer}`}>
             {theme.icon}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase border ${theme.badgeBg}`}>
-                {severity === 'critical' ? 'CRITICAL ALERT' : severity === 'warning' ? 'PREDICTIVE WARNING' : 'SYSTEM NOMINAL'}
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${theme.badgeBg}`}>
+                {severity === 'critical' ? 'Critical Alert' : severity === 'warning' ? 'Predictive Warning' : 'System Nominal'}
               </span>
               {riskProbability !== undefined && (
-                <span className="text-xs font-mono text-slate-400">
-                  Risk: <span className="font-bold text-white">{riskProbability}%</span>
+                <span className="text-xs text-ev-muted">
+                  Risk: <strong className="text-ev-text">{riskProbability}%</strong>
                 </span>
               )}
             </div>
-            <h3 className={`mt-2 text-xl sm:text-2xl font-bold tracking-tight ${theme.headerColor}`}>
+            <h3 className={`mt-2 text-xl font-bold tracking-tight ${theme.headerColor}`}>
               {title}
             </h3>
-            <p className="text-sm font-medium text-slate-300 mt-0.5">
+            <p className="text-sm text-ev-muted mt-0.5">
               {subtitle}
             </p>
           </div>
         </div>
 
-        {/* Diagnostic content box */}
-        <div className="mt-6 space-y-3 bg-dark-900/80 rounded-xl p-4 border border-slate-800">
+        <div className="mt-6 space-y-3 bg-ev-bg rounded-xl p-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-semibold text-ev-muted">
               Detected Condition
             </span>
-            <p className="text-sm text-slate-200 mt-1">
+            <p className="text-sm text-ev-text mt-1">
               {predictedIssue}
             </p>
           </div>
 
-          <div className="pt-2 border-t border-slate-800/80">
-            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+          <div className="pt-2.5 border-t border-ev-border">
+            <span className="text-xs font-semibold text-ev-dark">
               Recommended Action
             </span>
-            <p className="text-sm text-slate-300 mt-1 font-medium">
+            <p className="text-sm text-ev-text mt-1 font-medium">
               {recommendation}
             </p>
           </div>
         </div>
 
-        {/* Action buttons */}
         <div className="mt-6 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-semibold transition-all"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-ev-border bg-white hover:bg-ev-bg text-ev-text text-sm font-medium transition-colors"
           >
             Dismiss
           </button>
@@ -114,7 +110,7 @@ export const AlertModal = ({
                 onClose();
                 onViewDetails();
               }}
-              className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${theme.btnPrimary}`}
+              className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${theme.btnPrimary}`}
             >
               <span>View AI Analysis</span>
               <ArrowRight className="w-4 h-4" />
